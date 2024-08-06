@@ -6,7 +6,7 @@ module.exports = {
     sepolia: {
       url: "https://eth-sepolia.g.alchemy.com/v2/REDACTED_ALCHEMY_KEY",
       accounts: [
-        "fde09cd6f2f1ed20d604df0ddbd43901aa9a49a17ca8bd13d20860289b92d47f",
+        "//Enter the private address of the wallet you want to provide GAS from to deploy the contract",
       ],
     },
   },
