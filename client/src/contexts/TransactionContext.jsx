@@ -6,14 +6,14 @@ export const TransactionContext = React.createContext();
 
 const { ethereum } = window;
 
-const getEthereumContract = () => {
+const getEthereumContract = async () => {
   if (typeof window === "undefined" || !window.ethereum) {
     throw new Error(
       "Ethereum provider is not available. Please install MetaMask or another Ethereum provider."
     );
   }
-  const provider = new ethers.providers.Web3Provider(window.ethereum);
-  const signer = provider.getSigner();
+  const provider = new ethers.BrowserProvider(window.ethereum);
+  const signer = await provider.getSigner();
   const transactionContract = new ethers.Contract(
     contractAddress,
     contractABI,
@@ -41,7 +41,7 @@ export const TransactionProvider = ({ children }) => {
   const getAllTransactions = async () => {
     try {
       if (ethereum) {
-        const transactionsContract = getEthereumContract();
+        const transactionsContract = await getEthereumContract();
 
         const availableTransactions =
           await transactionsContract.getAllTransactions();
@@ -53,11 +53,11 @@ export const TransactionProvider = ({ children }) => {
             addressTo: transaction.reciever,
             addressFrom: transaction.sender,
             timestamp: new Date(
-              transaction.timestamp.toNumber() * 1000
+              Number(transaction.timestamp) * 1000
             ).toLocaleString(),
             message: transaction.message,
             keyword: transaction.keyword,
-            amount: parseInt(transaction.amount._hex) / 10 ** 18,
+            amount: Number(ethers.formatEther(transaction.amount)),
           })
         );
 
@@ -91,7 +91,7 @@ export const TransactionProvider = ({ children }) => {
   };
   const checkIfTransactionsExist = async () => {
     try {
-      const transactionContract = getEthereumContract();
+      const transactionContract = await getEthereumContract();
       const transactionCount = await transactionContract.getTransactions();
 
       window.localStorage.setItem("transactionCount", transactionCount);
@@ -119,8 +119,8 @@ export const TransactionProvider = ({ children }) => {
       if (!ethereum) return alert("Please install metamask");
 
       const { addressTo, amount, keyword, message } = formData;
-      const transactionContract = getEthereumContract();
-      const parsedAmount = ethers.utils.parseEther(amount);
+      const transactionContract = await getEthereumContract();
+      const parsedAmount = ethers.parseEther(amount);
       await ethereum.request({
         method: "eth_sendTransaction",
         params: [
@@ -128,7 +128,7 @@ export const TransactionProvider = ({ children }) => {
             from: currentAccount,
             to: addressTo,
             gas: "0x5208", //2100 GWEI
-            value: parsedAmount._hex, //0.00001
+            value: ethers.toBeHex(parsedAmount), //0.00001
           },
         ],
       });
@@ -148,7 +148,7 @@ export const TransactionProvider = ({ children }) => {
       await transactionHash.wait();
       //
       const transactionCount = await transactionContract.getTransactions();
-      setTransactionCount(transactionCount.toNumber());
+      setTransactionCount(Number(transactionCount));
       window.location.reload(true);
     } catch (error) {
       console.log(error);

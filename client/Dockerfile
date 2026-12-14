@@ -1,5 +1,5 @@
 # Build stage
-FROM node:alpine3.19 as build
+FROM node:22-alpine AS build
 
 # Build-time environment variable
 
