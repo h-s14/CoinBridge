@@ -2,6 +2,8 @@
 FROM node:22-alpine AS build
 
 # Build-time environment variable
+ARG VITE_GIPHY_API
+ENV VITE_GIPHY_API=$VITE_GIPHY_API
 
 
 # Set working directory and install dependencies

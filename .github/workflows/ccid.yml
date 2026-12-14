@@ -19,7 +19,7 @@ jobs:
 
       - name: Build Docker Image
         run: |
-          docker build -t hs14/coin-react ./client
+          docker build --build-arg VITE_GIPHY_API=${{ secrets.VITE_GIPHY_API }} -t hs14/coin-react ./client
 
       - name: Publish Image to Docker Hub
         run: docker push hs14/coin-react
@@ -58,6 +58,8 @@ jobs:
       - name: Building The App
         run: npm run build
         working-directory: ./client
+        env:
+          VITE_GIPHY_API: ${{ secrets.VITE_GIPHY_API }}
 
       - name: Uploading the Build Artifact
         uses: actions/upload-artifact@v4
